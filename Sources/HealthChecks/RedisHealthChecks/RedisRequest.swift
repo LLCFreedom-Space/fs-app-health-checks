@@ -48,8 +48,8 @@ public struct RedisRequest: RedisRequestSendable {
         let response = try await app.valkey.info()
 
         guard
-            let version = response.server?[.valkeyVersion],
-            let clients = response.clients?[.connectedClients],
+            let version = response.server?["redis_version"],
+            let clients = response.clients?["connected_clients"],
             let connectedClients = Int(clients)
         else {
             throw HealthCheckError.responseDecodingFailed
