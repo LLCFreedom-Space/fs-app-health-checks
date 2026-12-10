@@ -23,7 +23,8 @@
 //
 
 import Vapor
-import Redis
+import Valkey
+import VaporValkey
 
 /// A concrete implementation of `RedisRequestSendable` for interacting with Redis.
 public struct RedisRequest: RedisRequestSendable {
@@ -44,24 +45,15 @@ public struct RedisRequest: RedisRequestSendable {
     ///     or the required fields are missing.
     ///   - Any error thrown while executing the Redis command.
     public func getDatabaseHealthMetrics() async throws -> (connectedClients: Int, version: String) {
-        try? await app.asyncBoot()
-        let response = try await app.redis.send(
-            command: "INFO",
-            with: []
-        )
-
-        guard let string = response.string else {
-            throw HealthCheckError.responseDecodingFailed
-        }
-        let dict = string.parseRedisInfo()
+        let response = try await app.valkey.info()
 
         guard
-            let version = dict["redis_version"],
-            let clientsString = dict["connected_clients"],
-            let connectedClients = Int(clientsString)
+            let version = response.server?["redis_version"],
+            let clients = response.clients?["connected_clients"],
+            let connectedClients = Int(clients)
         else {
             throw HealthCheckError.responseDecodingFailed
         }
-        return (connectedClients, version)
+        return (connectedClients, String(version))
     }
 }

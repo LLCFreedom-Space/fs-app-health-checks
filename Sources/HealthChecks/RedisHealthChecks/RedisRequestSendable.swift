@@ -23,7 +23,6 @@
 //
 
 import Vapor
-import Redis
 
 /// A protocol for sending requests to a Redis server and receiving responses.
 public protocol RedisRequestSendable: Sendable {
