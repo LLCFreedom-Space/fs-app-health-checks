@@ -26,7 +26,8 @@
 @testable import HealthChecks
 import VaporTesting
 import Testing
-import Redis
+import Valkey
+import VaporValkey
 
 @Suite("Redis Request tests")
 struct RedisRequestTests {
@@ -40,17 +41,21 @@ struct RedisRequestTests {
         try await test(app)
     }
     
-    private static func connectionString() -> String {
+    private static func connectionHost() -> String {
         guard let host = ProcessInfo.processInfo.environment["REDIS_HOST"] else {
             return ""
         }
-        return "redis://\(host):6379"
+        return host
     }
 
     @Test("Get database health metrics", .enabled(if: ProcessInfo.processInfo.environment["REDIS_HOST"] != nil))
     func getDatabaseHealthMetrics() async throws {
         try await withApp { app in
-            app.redis.configuration = try RedisConfiguration(url: RedisRequestTests.connectionString())
+            app.valkey = ValkeyClient(
+                .hostname(connectionHost),
+                eventLoopGroup: app.eventLoopGroup,
+                logger: app.logger
+            )
 
             let request = RedisRequest(app: app)
             let (activeConnections, version) = try await request.getDatabaseHealthMetrics()
