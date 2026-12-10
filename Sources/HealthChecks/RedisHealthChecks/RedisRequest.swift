@@ -47,18 +47,13 @@ public struct RedisRequest: RedisRequestSendable {
     public func getDatabaseHealthMetrics() async throws -> (connectedClients: Int, version: String) {
         let response = try await app.valkey.info()
 
-        guard let string = response.string else {
-            throw HealthCheckError.responseDecodingFailed
-        }
-        let dict = string.parseRedisInfo()
-
         guard
-            let version = dict["redis_version"],
-            let clientsString = dict["connected_clients"],
-            let connectedClients = Int(clientsString)
+            let version = response.server?[.valkeyVersion],
+            let clients = response.clients?[.connectedClients],
+            let connectedClients = Int(clients)
         else {
             throw HealthCheckError.responseDecodingFailed
         }
-        return (connectedClients, version)
+        return (connectedClients, String(version))
     }
 }

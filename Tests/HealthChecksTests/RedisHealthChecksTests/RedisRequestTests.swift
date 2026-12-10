@@ -52,7 +52,7 @@ struct RedisRequestTests {
     func getDatabaseHealthMetrics() async throws {
         try await withApp { app in
             app.valkey = ValkeyClient(
-                .hostname(connectionHost),
+                .hostname(RedisRequestTests.connectionHost()),
                 eventLoopGroup: app.eventLoopGroup,
                 logger: app.logger
             )
